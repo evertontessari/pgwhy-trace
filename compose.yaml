@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:${PGWHY_POSTGRES_VERSION:-15}-alpine
+    environment:
+      POSTGRES_DB: pgwhy
+      POSTGRES_USER: pgwhy
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pgwhy_data:/var/lib/postgresql/data
+      - ./sql/pgwhy.sql:/docker-entrypoint-initdb.d/01-pgwhy.sql:ro
+      - ./demo/demo.sql:/docker-entrypoint-initdb.d/02-demo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pgwhy -d pgwhy"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  cli:
+    build:
+      context: .
+      target: runtime
+    environment:
+      PGWHY_DSN: "postgresql://pgwhy@db:5432/pgwhy"
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["pgwhy"]
+    profiles: ["cli"]
+
+  demo:
+    build:
+      context: .
+      target: runtime
+    environment:
+      PGWHY_DSN: "postgresql://pgwhy@db:5432/pgwhy"
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["python", "-c"]
+    command:
+      - "print('Mystery seeded: order 4812 ended in cancelled after approval. Try: docker compose run --rm cli orders 4812 status')"
+
+  tests:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+    environment:
+      PGWHY_DSN: "postgresql://pgwhy@db:5432/pgwhy"
+      PGWHY_TEST_DSN: "postgresql://pgwhy@db:5432/pgwhy"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["-q"]
+
+volumes:
+  pgwhy_data:
