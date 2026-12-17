@@ -118,6 +118,27 @@ def test_rollback_removes_audit_rows(db) -> None:
     assert after == before
 
 
+def test_insert_and_delete_capture_row_snapshots(db) -> None:
+    db.execute("CREATE TABLE pgwhy_test.items (id integer PRIMARY KEY, value text)")
+    install_table_audit(db, "pgwhy_test.items")
+
+    db.execute("INSERT INTO pgwhy_test.items VALUES (1, 'recorded')")
+    db.execute("DELETE FROM pgwhy_test.items WHERE id = 1")
+
+    rows = db.execute(
+        """
+        SELECT operation, old_data, new_data
+        FROM pgwhy.events
+        WHERE schema_name = 'pgwhy_test'
+        ORDER BY event_id
+        """
+    ).fetchall()
+    assert rows == [
+        ("INSERT", None, {"id": 1, "value": "recorded"}),
+        ("DELETE", {"id": 1, "value": "recorded"}, None),
+    ]
+
+
 def test_batch_update_captures_each_row_in_one_transaction(db) -> None:
     db.execute("CREATE TABLE pgwhy_test.items (id integer PRIMARY KEY, value integer)")
     db.execute("INSERT INTO pgwhy_test.items SELECT i, 0 FROM generate_series(1, 25) AS i")

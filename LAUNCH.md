@@ -12,10 +12,10 @@ Draft only. Do not publish these claims until the release gates in `DECISIONS.md
 
 ## Release checklist
 
-- [ ] Run all unit and PostgreSQL integration tests on PostgreSQL 15, 16, and 17.
-- [ ] Verify `docker compose up --build` and the CLI from a clean clone.
-- [ ] Run and record a real benchmark with database version, hardware, workload, row count, and measured result.
-- [ ] Scan tracked files and git history for credentials and real data.
-- [ ] Confirm every README promise and the exact installation path.
+- [x] Run all unit and PostgreSQL integration tests on PostgreSQL 15, 16, and 17.
+- [x] Verify `docker compose up --build` and the CLI from a clean clone.
+- [x] Run and record a real benchmark with database version, hardware, workload, row count, and measured result.
+- [x] Scan tracked files and git history for credentials and real data.
+- [x] Confirm every README promise and the exact installation path.
 - [ ] Publish the public GitHub repository only after every gate above passes.
 - [ ] Verify CI, create release `v0.1.0`, then finalize these notes.

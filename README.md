@@ -5,10 +5,10 @@
 > Captured output from the included demo (PostgreSQL 15):
 >
 > ```text
-> └─ demo.orders UPDATE: status: "pending" -> "approved" (at 19:55:29, depth 1, tx 764, db user pgwhy, session pgwhy, app psql)
->    └─ demo.inventory UPDATE: available: 0 -> -1 (at 19:55:29, depth 2, tx 764, db user pgwhy, session pgwhy, app psql)
+> └─ demo.orders UPDATE: status: "pending" -> "approved" (at 20:02:16, depth 1, tx 764, db user pgwhy, session pgwhy, app psql)
+>    └─ demo.inventory UPDATE: available: 0 -> -1 (at 20:02:16, depth 2, tx 764, db user pgwhy, session pgwhy, app psql)
 >          └─ probable trigger candidate(s) on parent: trg_reduce_inventory
->       └─ demo.orders UPDATE: status: "approved" -> "cancelled" (at 19:55:29, depth 3, tx 764, db user pgwhy, session pgwhy, app psql)
+>       └─ demo.orders UPDATE: status: "approved" -> "cancelled" (at 20:02:16, depth 3, tx 764, db user pgwhy, session pgwhy, app psql)
 >             └─ probable trigger candidate(s) on parent: trg_cancel_unavailable_order
 > ```
 
@@ -114,7 +114,7 @@ The install is owned by the role that ran the SQL script; PUBLIC receives no acc
 
 ### Measured benchmark example
 
-One five-round run on PostgreSQL 15.20 (`postgres:15-alpine`) in Docker Desktop on the current Windows host copied 10,000 rows with a 100-byte payload per transaction: baseline median **0.017 s**, audited median **2.882 s**, measured overhead **16,901.7%** relative to the very fast baseline. This is a single local measurement, not a general performance claim; the script prints the actual result for each run.
+One five-round run on PostgreSQL 15.20 (`postgres:15-alpine`) in Docker Desktop on a Windows host with an Intel Core i5-14500 (20 logical CPUs; Docker configured with 20 CPUs and 15.5 GiB RAM) copied 10,000 rows with a 100-byte payload per transaction: baseline median **0.017 s**, audited median **2.882 s**, measured overhead **16,901.7%** relative to the very fast baseline. This is a single local measurement, not a general performance claim; the script prints the actual result for each run.
 
 ## Development
 
