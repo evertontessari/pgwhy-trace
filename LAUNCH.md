@@ -19,4 +19,4 @@
 ## Publication
 
 - Public repository: https://github.com/evertontessari/pgwhy-trace
-- Release: v0.1.0, pending creation after the final documentation CI run.
+- Release: [v0.1.0](https://github.com/evertontessari/pgwhy-trace/releases/tag/v0.1.0).
